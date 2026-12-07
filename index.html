@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="header">
+        <h1 id="title" data-text="Billede Generere">Billede Generere</h1>
+    </div>
+    <main class="main">
+        <h3>Original Billede</h3>
+        <div class="form__field">
+            <label class="form__label" for="file">Upload en fil</label>
+            <input class="form__input form__input--file" id="file" name="file" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+            <div class="form__preview" data-file-preview></div>
+            <div class="reference-setting">
+                <label class="reference-toggle">
+                    <input id="use-reference" type="checkbox" role="switch" checked>
+                    <span class="reference-switch" aria-hidden="true"></span>
+                    <span class="reference-copy">Brug dit billede som reference</span>
+                    <span class="reference-state" data-reference-state>On</span>
+                </label>
+                <small class="reference-hint">Nå slået fra vil dit billede ikke blive direkte brugt i generatoren.</small>
+            </div>
+        </div>
+        <br><br>
+        <h3>Farve Kode</h3>
+        <div id="farveKode"></div>
+        <br><br><br>
+        <div class="form__field">
+            <label class="form__label" for="message">Hvad for nogle objekter er der?</label>
+            <textarea class="form__input form__input--textarea" id="message" name="message" rows="4" maxlength="500" placeholder="møbler, tøj, stil af billede, osv." required></textarea>
+        </div>
+        <div class="temperature-control">
+            <div class="temperature-heading">
+                <label class="form__label" for="temperature">Temperatur</label>
+                <output id="temperature-value" for="temperature">1.0</output>
+            </div>
+            <input id="temperature" name="temperature" type="range" min="0" max="2" step="0.1" value="1" aria-valuetext="1.0">
+            <small class="temperature-hint">Lavere for mere gættelige svar; højere for mere kreativitet.</small>
+        </div>
+        <br>
+        <button class="generate-button" id="generate" type="button" disabled>Generer Billede</button>
+        <p class="generation-status" data-generation-status role="status" aria-live="polite"></p>
+        <label class="form__label" for="input-id">Slut Prompt</label>
+        <div class="SlutPrompt"></div>
+        
+        <div class="OutPut">
+            <img class="OutPutImage">
+        </div>
+    </main>
+</body>
+<script src="script.js" defer></script>
+</html>

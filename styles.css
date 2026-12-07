@@ -1,0 +1,457 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 1px 24px 48px;
+    background:
+        radial-gradient(ellipse at top left, rgba(255, 255, 255, 0.18), transparent 42%),
+        linear-gradient(135deg, #536dfe 0%, #764ba2 55%, #a34db5 100%);
+    color: #24213b;
+    font-family: Inter, "Segoe UI", sans-serif;
+}
+
+.header {
+    margin: 6vh 0 32px;
+    text-align: center;
+}
+
+#title {
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
+    margin: 0;
+    color: white;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    text-shadow: 0 8px 24px rgba(30, 20, 70, 0.25);
+}
+
+#title::before {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(35, 25, 70, 0.7);
+    font-weight: 800;
+    transform: translate(-3px, 3px);
+}
+
+main {
+    display: grid;
+    gap: 12px;
+    width: min(100%, 900px);
+    margin: 0 auto;
+    padding: clamp(22px, 5vw, 48px);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 24px 70px rgba(35, 24, 76, 0.28);
+}
+
+main h3 {
+    margin: 10px 0 0;
+    color: #302b4d;
+    font-size: 1.15rem;
+    font-weight: 750;
+}
+
+main > br {
+    display: none;
+}
+
+.form__field {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+}
+
+.form__label {
+    color: #4a4564;
+    font-size: 0.95rem;
+    font-weight: 650;
+}
+
+.form__input--file {
+    width: 100%;
+    min-height: 64px;
+    padding: 12px;
+    border: 2px dashed #b9b4d4;
+    border-radius: 16px;
+    background: #f8f7fc;
+    color: #625d78;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.form__input--file:hover,
+.form__input--file:focus-visible {
+    border-color: #7653cf;
+    background: #f2effb;
+    outline: none;
+}
+
+.form__input--file::file-selector-button {
+    margin-right: 14px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: #7051c8;
+    color: white;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.form__preview {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 104px;
+    margin-top: 2px;
+    padding: 14px;
+    border: 1px solid #e8e5f1;
+    border-radius: 16px;
+    background: #fbfaff;
+}
+
+.form__preview:empty::before {
+    align-self: center;
+    margin: auto;
+    color: #9893aa;
+    content: "Din uploaded fil bliver vist her";
+    font-size: 0.9rem;
+}
+
+.form__preview img {
+    display: block;
+    width: min(100%, 220px);
+    height: 160px;
+    border: 1px solid #e3dfef;
+    border-radius: 12px;
+    background: white;
+    object-fit: contain;
+    outline: none;
+}
+
+.reference-setting {
+    display: grid;
+    gap: 6px;
+    padding: 14px 16px;
+    border: 1px solid #e8e5f1;
+    border-radius: 14px;
+    background: #fbfaff;
+}
+
+.reference-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 30px;
+    color: #4a4564;
+    cursor: pointer;
+}
+
+.reference-toggle input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+}
+
+.reference-switch {
+    position: relative;
+    flex: 0 0 48px;
+    height: 28px;
+    border-radius: 999px;
+    background: #b9b4c8;
+    transition: background-color 160ms ease;
+}
+
+.reference-switch::after {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 4px rgba(35, 30, 55, 0.2);
+    content: "";
+    transition: transform 160ms ease;
+}
+
+.reference-toggle input:checked + .reference-switch {
+    background: #7051c8;
+}
+
+.reference-toggle input:checked + .reference-switch::after {
+    transform: translateX(20px);
+}
+
+.reference-toggle input:focus-visible + .reference-switch {
+    outline: 3px solid rgba(118, 83, 207, 0.3);
+    outline-offset: 3px;
+}
+
+.reference-copy {
+    font-size: 0.9rem;
+    font-weight: 650;
+}
+
+.reference-state {
+    margin-left: auto;
+    color: #7051c8;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.reference-hint {
+    padding-left: 59px;
+    color: #89849c;
+    font-size: 0.82rem;
+}
+
+#farveKode,
+.SlutPrompt {
+    min-height: 56px;
+    padding: 16px;
+    border: 1px solid #e8e5f1;
+    border-radius: 14px;
+    background: #f8f7fc;
+    color: #4a4564;
+    overflow-wrap: anywhere;
+}
+
+#farveKode {
+    display: grid;
+    gap: 16px;
+}
+
+#farveKode:empty::before {
+    color: #9893aa;
+    content: "Farve Information Kommer Her";
+}
+
+.palette-group {
+    display: grid;
+    gap: 10px;
+}
+
+.palette-title {
+    margin: 0;
+    color: #4a4564;
+    font-size: 0.9rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.palette-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.palette-swatch {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    color: #625d78;
+    font-size: 0.78rem;
+}
+
+.palette-color {
+    width: 52px;
+    height: 44px;
+    border: 1px solid rgba(35, 30, 55, 0.15);
+    border-radius: 9px;
+    box-shadow: 0 2px 6px rgba(35, 30, 55, 0.1);
+}
+
+.palette-swatch code {
+    font: inherit;
+}
+
+.palette-error {
+    margin: 0;
+    color: #a33c50;
+    font-size: 0.9rem;
+}
+
+.form__input--textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 14px 16px;
+    border: 1px solid #dcd8e9;
+    border-radius: 14px;
+    background: #fbfaff;
+    color: #302b4d;
+    font: inherit;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.form__input--textarea:focus {
+    border-color: #7653cf;
+    outline: 3px solid rgba(118, 83, 207, 0.16);
+}
+
+.temperature-control {
+    display: grid;
+    gap: 8px;
+}
+
+.temperature-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#temperature-value {
+    min-width: 3.25rem;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: #f0ecfa;
+    color: #5e40b6;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    text-align: center;
+}
+
+#temperature {
+    width: 100%;
+    height: 8px;
+    margin: 8px 0;
+    border-radius: 999px;
+    accent-color: #7051c8;
+    cursor: pointer;
+}
+
+#temperature:focus-visible {
+    outline: 3px solid rgba(118, 83, 207, 0.3);
+    outline-offset: 4px;
+}
+
+#temperature:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.temperature-hint {
+    color: #89849c;
+    font-size: 0.82rem;
+}
+
+.generate-button {
+    justify-self: start;
+    min-width: 180px;
+    padding: 13px 20px;
+    border: 0;
+    border-radius: 12px;
+    background: #7051c8;
+    box-shadow: 0 6px 16px rgba(112, 81, 200, 0.22);
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.generate-button:hover:not(:disabled) {
+    background: #5e40b6;
+    transform: translateY(-1px);
+}
+
+.generate-button:focus-visible {
+    outline: 3px solid rgba(118, 83, 207, 0.3);
+    outline-offset: 3px;
+}
+
+.generate-button:disabled {
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.generation-status {
+    min-height: 1.25em;
+    margin: -4px 0 0;
+    color: #625d78;
+    font-size: 0.9rem;
+}
+
+.generation-status[data-state="error"] {
+    color: #a33c50;
+}
+
+.form__hint {
+    justify-self: end;
+    color: #89849c;
+    font-size: 0.8rem;
+}
+
+.SlutPrompt:empty::before {
+    color: #9893aa;
+    content: "Din final prompt vise vise her";
+}
+
+.OutPut {
+    display: grid;
+    min-height: 240px;
+    place-items: center;
+    margin-top: 4px;
+    padding: 18px;
+    border: 2px dashed #b9b4d4;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #f8f7fc, #f1eef9);
+}
+
+.OutPut::before {
+    grid-area: 1 / 1;
+    color: #89849c;
+    content: "Dit genereret billede vil vise her.";
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.OutPutImage {
+    grid-area: 1 / 1;
+    display: block;
+    width: 100%;
+    max-height: 560px;
+    border-radius: 12px;
+    object-fit: contain;
+}
+
+.OutPutImage:not([src]),
+.OutPutImage[src=""] {
+    display: none;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+
+    .header {
+        margin-top: 36px;
+    }
+
+    main {
+        gap: 10px;
+        border-radius: 22px;
+    }
+
+    .form__preview img {
+        width: 100%;
+        max-width: none;
+    }
+}
