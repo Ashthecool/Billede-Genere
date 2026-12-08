@@ -285,7 +285,8 @@ main > br {
     font-size: 0.9rem;
 }
 
-.form__input--textarea {
+.form__input--textarea,
+.form__input--key {
     width: 100%;
     min-height: 120px;
     padding: 14px 16px;
@@ -298,7 +299,8 @@ main > br {
     resize: vertical;
 }
 
-.form__input--textarea:focus {
+.form__input--textarea:focus,
+.form__input--key:focus {
     border-color: #7653cf;
     outline: 3px solid rgba(118, 83, 207, 0.16);
 }
@@ -454,4 +456,9 @@ main > br {
         width: 100%;
         max-width: none;
     }
+}
+
+.form__input--key {
+    min-height: 0;
+    resize: none;
 }
