@@ -2,6 +2,13 @@ const http = require('node:http');
 const path = require('node:path');
 const { readFile } = require('node:fs/promises');
 
+// Hent GEMINI_API_KEY fra .env-filen (hvis den findes), så den ikke skal sættes hver gang
+try {
+    process.loadEnvFile(path.join(__dirname, '.env'));
+} catch {
+    // Ingen .env-fil - så bruges miljøvariablen, hvis den er sat
+}
+
 // ============================================================
 // 1) GEMINI - snakker med Google's billed-AI
 // ============================================================
@@ -105,7 +112,7 @@ class Server {
     // Tag imod billede-forespørgsel fra browseren
     async generate(req, res) {
         if (!this.gemini.apiKey) {
-            return this.sendJson(res, 503, { error: 'Sæt GEMINI_API_KEY før du starter serveren.' });
+            return this.sendJson(res, 503, { error: 'GEMINI_API_KEY mangler. Skriv den i .env-filen og genstart serveren.' });
         }
 
         const body = await this.readBody(req);
