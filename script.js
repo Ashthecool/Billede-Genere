@@ -74,36 +74,67 @@ class PromptBuilder {
 }
 
 // ============================================================
-// 3) BILLED GENERATOR - snakker med server.js
+// 3) BILLED GENERATOR - snakker direkte med Google's billed-AI
+//    (GitHub Pages kan ikke køre en server, så browseren gør det selv)
 // ============================================================
 class ImageGenerator {
-    async generate(prompt, files, temperature, useReference) {
-        const images = [];
+    constructor() {
+        this.url = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+        this.model = 'gemini-nano-banana-2.1';
+    }
+
+    async generate(apiKey, prompt, files, temperature, useReference) {
+        const input = [{ type: 'text', text: prompt }];
         if (useReference) {
             for (const file of files) {
-                images.push({ mimeType: file.type, data: await this.toBase64(file) });
+                input.push({ type: 'image', data: await this.toBase64(file), mime_type: file.type });
             }
         }
 
-        const response = await fetch('/api/generate', {
+        // OBS: ingen 'Api-Revision'-header - Google blokerer den fra browsere (CORS)
+        const response = await fetch(this.url, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt, images, temperature, useReferenceImage: useReference }),
+            headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey,
+            },
+            body: JSON.stringify({
+                model: this.model,
+                input,
+                generation_config: { temperature },
+                store: false,
+            }),
         });
 
         const text = await response.text();
-        if (!text) {
-            throw new Error('Serveren svarede ikke. Start med "node server.js" og åbn http://127.0.0.1:3000/');
+        let result;
+        try {
+            result = JSON.parse(text);
+        } catch {
+            throw new Error(`Gemini svarede ikke med JSON (HTTP ${response.status}).`);
+        }
+        if (!response.ok) {
+            const message = result.error?.message || 'Tjek API-nøgle og model.';
+            throw new Error(`Gemini fejl (HTTP ${response.status}): ${message}`);
         }
 
-        const result = JSON.parse(text);
-        if (!response.ok) {
-            throw new Error(result.error || 'Noget gik galt.');
+        const image = this.findImage(result);
+        if (!image) {
+            throw new Error('AI\'en sendte ikke et billede tilbage.');
         }
-        return `data:${result.image.mimeType};base64,${result.image.data}`;
+        return `data:${image.mime_type || 'image/png'};base64,${image.data}`;
     }
 
-    // Gør en fil om til tekst (base64), så den kan sendes til serveren
+    // Find billedet i svaret
+    findImage(result) {
+        if (result.output_image?.data) {
+            return result.output_image;
+        }
+        const blocks = (result.steps || []).flatMap((step) => step.content || []);
+        return blocks.find((block) => block.type === 'image' && block.data);
+    }
+
+    // Gør en fil om til tekst (base64), så den kan sendes til Google
     toBase64(file) {
         return new Promise((resolve) => {
             const reader = new FileReader();
@@ -119,6 +150,7 @@ class ImageGenerator {
 class App {
     constructor() {
         // Find elementerne på siden
+        this.keyInput = document.querySelector('#api-key');
         this.fileInput = document.querySelector('#file');
         this.preview = document.querySelector('[data-file-preview]');
         this.paletteBox = document.querySelector('#farveKode');
@@ -141,11 +173,15 @@ class App {
         this.files = [];
         this.colors = [];
 
+        // Hent den gemte API-nøgle (gemmes kun i denne browser)
+        this.keyInput.value = localStorage.getItem('geminiApiKey') || '';
+
         this.listen();
     }
 
     // Hvad skal ske når brugeren gør noget
     listen() {
+        this.keyInput.addEventListener('input', () => this.onKey());
         this.fileInput.addEventListener('change', () => this.onFilesChosen());
         this.objectInput.addEventListener('input', () => this.updateButton());
         this.referenceToggle.addEventListener('change', () => this.onToggle());
@@ -200,6 +236,12 @@ class App {
         this.paletteBox.appendChild(group);
     }
 
+    // --- API-nøgle ---
+    onKey() {
+        localStorage.setItem('geminiApiKey', this.keyInput.value.trim());
+        this.updateButton();
+    }
+
     // --- Knapper og skyder ---
     onToggle() {
         this.referenceText.textContent = this.referenceToggle.checked ? 'On' : 'Off';
@@ -210,12 +252,13 @@ class App {
         this.temperatureText.textContent = Number(this.temperature.value).toFixed(1);
     }
 
-    // Knappen virker kun når der er tekst (og billede, hvis reference er slået til)
+    // Knappen virker kun når der er nøgle og tekst (og billede, hvis reference er slået til)
     updateButton() {
+        const hasKey = this.keyInput.value.trim() !== '';
         const hasText = this.objectInput.value.trim() !== '';
         const hasImage = this.files.length > 0;
         const needsImage = this.referenceToggle.checked;
-        this.button.disabled = !hasText || (needsImage && !hasImage);
+        this.button.disabled = !hasKey || !hasText || (needsImage && !hasImage);
     }
 
     // --- Generer billede ---
@@ -233,7 +276,7 @@ class App {
 
         try {
             const src = await this.generator.generate(
-                prompt, this.files, Number(this.temperature.value), useReference
+                this.keyInput.value.trim(), prompt, this.files, Number(this.temperature.value), useReference
             );
             this.outputImage.src = src;
             this.setStatus('Færdig!');

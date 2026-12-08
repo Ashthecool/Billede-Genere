@@ -11,6 +11,12 @@
         <h1 id="title" data-text="Billede Generere">Billede Generere</h1>
     </div>
     <main class="main">
+        <div class="form__field">
+            <label class="form__label" for="api-key">Gemini API-nøgle</label>
+            <input class="form__input form__input--key" id="api-key" name="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="Indsæt din nøgle fra aistudio.google.com">
+            <small class="reference-hint">Nøglen gemmes kun i din egen browser og sendes kun til Google.</small>
+        </div>
+        <br><br>
         <h3>Original Billede</h3>
         <div class="form__field">
             <label class="form__label" for="file">Upload en fil</label>
