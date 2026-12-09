@@ -80,7 +80,7 @@ class PromptBuilder {
 class ImageGenerator {
     constructor() {
         this.url = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-        this.model = 'gemini-nano-banana-2.1';
+        this.model = 'gemini-nano-banana-3';
     }
 
     async generate(apiKey, prompt, files, temperature, useReference) {
